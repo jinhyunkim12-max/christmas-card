@@ -46,6 +46,7 @@
 
     body {
       overflow-x: hidden;
+      overflow-y: auto;
       background:
         radial-gradient(ellipse at 50% -10%, #1d4a32 0%, transparent 46%),
         radial-gradient(ellipse at 80% 90%, #3a1420 0%, transparent 38%),
@@ -249,6 +250,136 @@
       font-size: 16px;
     }
 
+    .tree-panel {
+      display: none;
+      width: min(380px, calc(100vw - 24px));
+      background: rgba(8, 16, 12, 0.78);
+      border: 1px solid rgba(198, 161, 91, 0.35);
+      border-radius: 18px;
+      padding: 16px 16px 14px;
+      z-index: 3;
+    }
+
+    .stage.opened .tree-panel { display: block; }
+
+    .tree-panel h3 {
+      font-family: "Cormorant Garamond", serif;
+      letter-spacing: 0.18em;
+      font-size: 18px;
+      color: var(--gold-soft);
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .tree-wrap {
+      position: relative;
+      width: 100%;
+      height: 280px;
+      margin-bottom: 10px;
+    }
+
+    .tree-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .ornament {
+      position: absolute;
+      width: 28px;
+      height: 42px;
+      margin-left: -14px;
+      border: 0;
+      background: transparent;
+      cursor: pointer;
+      transform-origin: top center;
+      animation: hang 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .ornament .string {
+      display: block;
+      width: 1px;
+      height: 12px;
+      margin: 0 auto;
+      background: #e8d5a3;
+    }
+
+    .ornament .ball {
+      display: block;
+      width: 22px;
+      height: 22px;
+      margin: 0 auto;
+      border-radius: 50%;
+      box-shadow: inset -3px -3px 0 rgba(0,0,0,0.18), 0 4px 8px rgba(0,0,0,0.25);
+    }
+
+    .ornament .cap {
+      display: block;
+      width: 8px;
+      height: 5px;
+      margin: 0 auto;
+      background: #c6a15b;
+      border-radius: 2px 2px 0 0;
+    }
+
+    @keyframes hang {
+      from { transform: translateY(-18px) rotate(-8deg); opacity: 0; }
+      to { transform: translateY(0) rotate(0deg); opacity: 1; }
+    }
+
+    .comment-note {
+      min-height: 52px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(247, 239, 226, 0.08);
+      color: #f4ead4;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .comment-form {
+      display: grid;
+      gap: 8px;
+    }
+
+    .comment-form input,
+    .comment-form textarea {
+      width: 100%;
+      border: 1px solid rgba(198, 161, 91, 0.35);
+      border-radius: 10px;
+      background: rgba(7, 20, 15, 0.7);
+      color: #f7efe2;
+      font: inherit;
+      padding: 10px 12px;
+    }
+
+    .comment-form textarea {
+      min-height: 68px;
+      resize: vertical;
+    }
+
+    .comment-form button {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 14px;
+      background: #9b2335;
+      color: #f7efe2;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    .comment-form button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .comment-status {
+      min-height: 18px;
+      font-size: 12px;
+      color: rgba(232, 213, 163, 0.8);
+    }
+
     .music {
       position: relative;
       z-index: 3;
@@ -302,14 +433,24 @@
 
     @media (min-width: 900px) {
       .stage.opened {
-        flex-direction: row;
-        gap: 32px;
+        display: grid;
+        grid-template-columns: auto auto;
+        grid-template-areas:
+          "card tree"
+          "music tree";
+        justify-content: center;
+        align-items: start;
+        gap: 22px 32px;
       }
 
       .stage.opened .scene {
+        grid-area: card;
         width: 380px;
         height: 520px;
       }
+
+      .stage.opened .tree-panel { grid-area: tree; }
+      .stage.opened .music { grid-area: music; }
     }
 
     @media (max-width: 520px) {
@@ -317,10 +458,11 @@
       .stage.opened .scene { height: 400px; }
       .back { padding: 40px 26px 32px; }
       .back p { font-size: 16px; }
+      .tree-wrap { height: 240px; }
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .flake, .tap { animation: none; }
+      .flake, .tap, .ornament { animation: none; }
       .card { transition: none; }
     }
   </style>
@@ -362,6 +504,27 @@
       </article>
     </div>
 
+    <section class="tree-panel" id="tree-panel" hidden>
+      <h3>COMMENT TREE</h3>
+      <div class="tree-wrap" id="tree-wrap">
+        <svg viewBox="0 0 320 280" aria-hidden="true">
+          <polygon points="160,18 214,92 106,92" fill="#1f6a3d"/>
+          <polygon points="160,58 236,148 84,148" fill="#185833"/>
+          <polygon points="160,108 258,214 62,214" fill="#13482a"/>
+          <rect x="148" y="214" width="24" height="36" rx="3" fill="#6b4226"/>
+          <polygon points="160,8 168,24 152,24" fill="#e8d5a3"/>
+          <circle cx="160" cy="28" r="5" fill="#c6a15b"/>
+        </svg>
+      </div>
+      <p class="comment-note" id="comment-note">오너먼트를 누르면 남겨진 메시지가 보입니다.</p>
+      <form class="comment-form" id="comment-form">
+        <input id="comment-name" name="name" maxlength="16" placeholder="이름" autocomplete="name" />
+        <textarea id="comment-message" name="message" maxlength="80" placeholder="트리에 달 메시지를 적어 주세요" required></textarea>
+        <button type="submit" id="comment-submit">트리에 오너먼트 달기</button>
+        <p class="comment-status" id="comment-status"></p>
+      </form>
+    </section>
+
     <aside class="music" id="music">
     <div class="music-meta">
       <span>BGM · 눈을 떠보니 크리스마스가 코앞이다</span>
@@ -386,7 +549,24 @@
     const music = document.getElementById("music");
     const player = document.getElementById("player");
     const snow = document.getElementById("snow");
+    const treePanel = document.getElementById("tree-panel");
+    const treeWrap = document.getElementById("tree-wrap");
+    const commentNote = document.getElementById("comment-note");
+    const commentForm = document.getElementById("comment-form");
+    const commentName = document.getElementById("comment-name");
+    const commentMessage = document.getElementById("comment-message");
+    const commentSubmit = document.getElementById("comment-submit");
+    const commentStatus = document.getElementById("comment-status");
+    const STORE_URL = "https://mantledb.sh/v2/christmas-card-jinhyun-2026/comments";
+    const ORNAMENT_COLORS = ["#9b2335", "#c6a15b", "#2f8f57", "#d9c27a", "#b4233a", "#f0e2b6"];
+    const ORNAMENT_SPOTS = [
+      [50, 16], [38, 27], [62, 27], [30, 38], [50, 36], [70, 38],
+      [24, 50], [40, 48], [60, 48], [76, 50], [30, 62], [50, 60],
+      [70, 62], [38, 73], [62, 73], [46, 24], [54, 44], [44, 58]
+    ];
     let opened = false;
+    let comments = [];
+    let knownIds = {};
 
     function makeSnow() {
       const count = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 12 : 48;
@@ -416,14 +596,118 @@
       player.src = "https://www.youtube.com/embed/oCqSDFBJoto?" + params.toString();
     }
 
-    function openCard() {
+    function cleanText(value, max) {
+      return String(value || "").replace(/\s+/g, " ").trim().slice(0, max);
+    }
+
+    function showComment(comment) {
+      commentNote.textContent = comment.name + " · " + comment.message;
+    }
+
+    function hangOrnament(comment, index, delay) {
+      if (treeWrap.querySelector('[data-id="' + comment.id + '"]')) return;
+      const spot = ORNAMENT_SPOTS[index % ORNAMENT_SPOTS.length];
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "ornament";
+      button.dataset.id = comment.id;
+      button.style.left = spot[0] + "%";
+      button.style.top = spot[1] + "%";
+      button.style.animationDelay = delay + "ms";
+      button.setAttribute("aria-label", comment.name + "의 메시지 보기");
+      button.innerHTML = '<span class="cap"></span><span class="string"></span><span class="ball"></span>';
+      button.querySelector(".ball").style.background = ORNAMENT_COLORS[index % ORNAMENT_COLORS.length];
+      button.addEventListener("click", function () {
+        showComment(comment);
+      });
+      treeWrap.appendChild(button);
+    }
+
+    function renderComments(nextComments, animateNewOnly) {
+      comments = nextComments.slice(-ORNAMENT_SPOTS.length);
+      comments.forEach(function (comment, index) {
+        const isNew = !knownIds[comment.id];
+        const delay = animateNewOnly ? (isNew ? 80 : 0) : index * 220;
+        hangOrnament(comment, index, delay);
+        knownIds[comment.id] = true;
+      });
+    }
+
+    async function loadComments() {
+      const response = await fetch(STORE_URL, { headers: { Accept: "application/json" } });
+      if (!response.ok) throw new Error("load failed");
+      const data = await response.json();
+      return Array.isArray(data.comments) ? data.comments : [];
+    }
+
+    async function saveComments(nextComments) {
+      const response = await fetch(STORE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ comments: nextComments })
+      });
+      if (!response.ok) throw new Error("save failed");
+    }
+
+    async function refreshComments(animateNewOnly) {
+      const nextComments = await loadComments();
+      renderComments(nextComments, animateNewOnly);
+    }
+
+    async function openCard() {
       if (opened) return;
       opened = true;
       stage.classList.add("opened");
       card.classList.add("open");
       card.setAttribute("aria-label", "크리스마스 카드");
+      treePanel.hidden = false;
       playMusic();
+      commentStatus.textContent = "트리를 불러오는 중";
+      try {
+        await refreshComments(false);
+        commentStatus.textContent = comments.length ? "오너먼트를 눌러 메시지를 읽어 보세요" : "첫 오너먼트를 달아 주세요";
+      } catch (error) {
+        commentStatus.textContent = "메시지를 불러오지 못했습니다";
+      }
     }
+
+    commentForm.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const name = cleanText(commentName.value, 16) || "손님";
+      const message = cleanText(commentMessage.value, 80);
+      if (!message) {
+        commentStatus.textContent = "메시지를 적어 주세요";
+        return;
+      }
+      const comment = {
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+        name: name,
+        message: message,
+        createdAt: Date.now()
+      };
+      commentSubmit.disabled = true;
+      commentStatus.textContent = "오너먼트를 다는 중";
+      try {
+        let saved = false;
+        for (let attempt = 0; attempt < 3 && !saved; attempt += 1) {
+          const current = await loadComments();
+          if (!current.some(function (item) { return item.id === comment.id; })) {
+            current.push(comment);
+            await saveComments(current.slice(-40));
+          }
+          const verified = await loadComments();
+          saved = verified.some(function (item) { return item.id === comment.id; });
+          if (saved) renderComments(verified, true);
+        }
+        if (!saved) throw new Error("not saved");
+        commentMessage.value = "";
+        showComment(comment);
+        commentStatus.textContent = "트리에 오너먼트가 달렸습니다";
+      } catch (error) {
+        commentStatus.textContent = "오너먼트를 달지 못했습니다. 잠시 뒤 다시 시도해 주세요";
+      }
+      commentSubmit.disabled = false;
+    });
 
     card.addEventListener("click", openCard);
     card.addEventListener("keydown", function (event) {
@@ -434,6 +718,9 @@
     });
 
     makeSnow();
+    setInterval(function () {
+      if (opened) refreshComments(true).catch(function () {});
+    }, 12000);
   </script>
 </body>
 </html>
