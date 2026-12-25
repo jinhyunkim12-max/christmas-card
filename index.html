@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>Merry Christmas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --night: #07140f;
+      --card: #f7efe2;
+      --ink: #2a2118;
+      --gold: #c6a15b;
+      --gold-soft: #e8d5a3;
+      --crimson: #9b2335;
+      --snow: rgba(255, 255, 255, 0.9);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      min-height: 100%;
+      background: var(--night);
+      color: var(--card);
+      font-family: "Gowun Batang", serif;
+    }
+
+    body {
+      overflow-x: hidden;
+      background:
+        radial-gradient(ellipse at 50% -10%, #1d4a32 0%, transparent 46%),
+        radial-gradient(ellipse at 80% 90%, #3a1420 0%, transparent 38%),
+        linear-gradient(180deg, #0a1c14 0%, #07140f 55%, #12090c 100%);
+    }
+
+    .snow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .flake {
+      position: absolute;
+      top: -12px;
+      border-radius: 50%;
+      background: var(--snow);
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      to { transform: translateY(110vh) translateX(24px); }
+    }
+
+    .stage {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 36px 16px 32px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .stage.opened {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 28px 16px 32px;
+    }
+
+    .stage.opened .scene {
+      width: min(360px, 92vw);
+      height: 430px;
+    }
+
+    .hint {
+      position: absolute;
+      top: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      letter-spacing: 0.28em;
+      font-size: 12px;
+      color: var(--gold-soft);
+      opacity: 0.85;
+      text-transform: uppercase;
+      font-family: "Cormorant Garamond", serif;
+    }
+
+    .scene {
+      width: min(440px, 92vw);
+      height: 580px;
+      perspective: 1400px;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      cursor: pointer;
+      transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+    }
+
+    .card.open {
+      transform: rotateY(-180deg);
+      cursor: default;
+    }
+
+    .face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.45),
+        0 0 0 1px rgba(198, 161, 91, 0.35);
+    }
+
+    .front {
+      background:
+        radial-gradient(circle at 50% 18%, rgba(232, 213, 163, 0.18), transparent 32%),
+        linear-gradient(165deg, #163525 0%, #0d2419 48%, #1a0f14 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 28px;
+    }
+
+    .front::before,
+    .back::before {
+      content: "";
+      position: absolute;
+      inset: 14px;
+      border: 1px solid rgba(198, 161, 91, 0.45);
+      border-radius: 12px;
+      pointer-events: none;
+    }
+
+    .wreath {
+      width: 118px;
+      height: 118px;
+      margin-bottom: 22px;
+    }
+
+    .wreath svg { width: 100%; height: 100%; }
+
+    .eyebrow {
+      font-family: "Cormorant Garamond", serif;
+      letter-spacing: 0.42em;
+      font-size: 13px;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+
+    .front h1 {
+      font-family: "Cormorant Garamond", serif;
+      font-weight: 600;
+      font-size: clamp(42px, 8vw, 56px);
+      line-height: 0.95;
+      color: #f4ead4;
+    }
+
+    .front h1 em {
+      display: block;
+      font-style: italic;
+      font-weight: 500;
+      color: var(--gold-soft);
+    }
+
+    .year {
+      margin-top: 18px;
+      color: rgba(244, 234, 212, 0.7);
+      letter-spacing: 0.35em;
+      font-size: 13px;
+    }
+
+    .tap {
+      margin-top: 36px;
+      font-size: 14px;
+      color: var(--gold-soft);
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      50% { opacity: 0.45; }
+    }
+
+    .back {
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.35), transparent 18%),
+        var(--card);
+      color: var(--ink);
+      transform: rotateY(180deg);
+      padding: 52px 38px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .back .to {
+      font-family: "Cormorant Garamond", serif;
+      letter-spacing: 0.28em;
+      color: var(--crimson);
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    .back h2 {
+      font-size: clamp(26px, 5vw, 32px);
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .back p {
+      font-size: 18px;
+      line-height: 1.85;
+      color: #3d3228;
+    }
+
+    .sign {
+      margin-top: 32px;
+      text-align: right;
+      color: var(--crimson);
+      font-size: 16px;
+    }
+
+    .music {
+      position: relative;
+      z-index: 3;
+      width: min(420px, calc(100vw - 24px));
+      background: rgba(8, 16, 12, 0.88);
+      border: 1px solid rgba(198, 161, 91, 0.35);
+      border-radius: 14px;
+      padding: 10px;
+      backdrop-filter: blur(10px);
+      display: none;
+    }
+
+    .music.show { display: block; }
+
+    .music-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 0 4px 8px;
+      font-size: 12px;
+      color: var(--gold-soft);
+    }
+
+    .music-meta a {
+      color: var(--gold-soft);
+    }
+
+    .music-note {
+      padding: 8px 4px 2px;
+      font-size: 12px;
+      color: rgba(232, 213, 163, 0.75);
+    }
+
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 56.25%;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .player-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    @media (min-width: 900px) {
+      .stage.opened {
+        flex-direction: row;
+        gap: 32px;
+      }
+
+      .stage.opened .scene {
+        width: 380px;
+        height: 520px;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .scene { height: 520px; }
+      .stage.opened .scene { height: 400px; }
+      .back { padding: 40px 26px 32px; }
+      .back p { font-size: 16px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .flake, .tap { animation: none; }
+      .card { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="snow" id="snow" aria-hidden="true"></div>
+
+  <main class="stage" id="stage">
+    <p class="hint">Christmas Card</p>
+
+    <div class="scene">
+      <article class="card" id="card" role="button" tabindex="0" aria-label="크리스마스 카드 열기">
+        <section class="face front">
+          <div class="wreath" aria-hidden="true">
+            <svg viewBox="0 0 120 120" fill="none">
+              <circle cx="60" cy="60" r="38" stroke="#c6a15b" stroke-width="1.4"/>
+              <circle cx="60" cy="60" r="30" stroke="#9b2335" stroke-width="7" stroke-dasharray="3 7"/>
+              <path d="M60 18c6 10 6 16 0 24-6-8-6-14 0-24Z" fill="#c6a15b"/>
+              <circle cx="60" cy="60" r="6" fill="#9b2335"/>
+              <path d="M46 86c8-4 20-4 28 0" stroke="#c6a15b" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <p class="eyebrow">WITH THANKS</p>
+          <h1>Merry<em>Christmas</em></h1>
+          <p class="year">2026</p>
+          <p class="tap">카드를 눌러 열어보세요</p>
+        </section>
+
+        <section class="face back">
+          <p class="to">FOR YOU</p>
+          <h2>한 해 동안<br />고마웠습니다.</h2>
+          <p>
+            메리 크리스마스.<br />
+            올 한 해 함께해 주셔서 감사합니다.<br />
+            따뜻하고 좋은 연말 보내세요.
+          </p>
+          <p class="sign">김진현 드림</p>
+        </section>
+      </article>
+    </div>
+
+    <aside class="music" id="music">
+    <div class="music-meta">
+      <span>BGM · 눈을 떠보니 크리스마스가 코앞이다</span>
+      <a href="https://youtu.be/oCqSDFBJoto" target="_blank" rel="noopener noreferrer">YouTube에서 열기</a>
+    </div>
+    <div class="player-wrap">
+      <iframe
+        id="player"
+        title="눈을 떠보니 크리스마스가 코앞이다 | Old Christmas Songs"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allowfullscreen
+      ></iframe>
+    </div>
+      <p class="music-note">소리가 안 나면 오른쪽 위 YouTube에서 열기를 눌러 주세요.</p>
+    </aside>
+  </main>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const card = document.getElementById("card");
+    const music = document.getElementById("music");
+    const player = document.getElementById("player");
+    const snow = document.getElementById("snow");
+    let opened = false;
+
+    function makeSnow() {
+      const count = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 12 : 48;
+      for (let i = 0; i < count; i += 1) {
+        const flake = document.createElement("span");
+        flake.className = "flake";
+        const size = 2 + Math.random() * 5;
+        flake.style.left = Math.random() * 100 + "vw";
+        flake.style.width = size + "px";
+        flake.style.height = size + "px";
+        flake.style.animationDuration = 7 + Math.random() * 10 + "s";
+        flake.style.animationDelay = -Math.random() * 12 + "s";
+        flake.style.opacity = String(0.35 + Math.random() * 0.6);
+        snow.appendChild(flake);
+      }
+    }
+
+    function playMusic() {
+      music.classList.add("show");
+      const params = new URLSearchParams({
+        autoplay: "1",
+        rel: "0",
+        playsinline: "1",
+        loop: "1",
+        playlist: "oCqSDFBJoto"
+      });
+      player.src = "https://www.youtube.com/embed/oCqSDFBJoto?" + params.toString();
+    }
+
+    function openCard() {
+      if (opened) return;
+      opened = true;
+      stage.classList.add("opened");
+      card.classList.add("open");
+      card.setAttribute("aria-label", "크리스마스 카드");
+      playMusic();
+    }
+
+    card.addEventListener("click", openCard);
+    card.addEventListener("keydown", function (event) {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        openCard();
+      }
+    });
+
+    makeSnow();
+  </script>
+</body>
+</html>
